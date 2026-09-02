@@ -117,19 +117,20 @@ function installApiBasePathPatch() {
 }
 
 const roleCards = [
-  { role: 'super_admin', email: 'admin@nexfab.com', label: '超级管理员', desc: '拥有系统全部权限，可查看所有数据和系统配置', icon: Shield, color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300', borderColor: 'role-card-border-emerald' },
-  { role: 'management', email: 'wang@nexfab.com', label: '管理层', desc: '查看整体业务数据、营收分析、团队绩效和风险预警', icon: Crown, color: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300', borderColor: 'role-card-border-amber' },
-  { role: 'sales_manager', email: 'li@nexfab.com', label: '销售经理', desc: '管理销售团队、分配询盘、审批报价、追踪团队目标', icon: Users, color: 'bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300', borderColor: 'role-card-border-teal' },
-  { role: 'sales', email: 'chen@nexfab.com', label: '销售专员', desc: '跟进询盘、管理客户、创建报价、处理订单和样品', icon: UserCheck, color: 'bg-sky-100 text-sky-700 dark:bg-sky-900 dark:text-sky-300', borderColor: 'role-card-border-sky' },
-  { role: 'finance', email: 'zhao@nexfab.com', label: '财务人员', desc: '管理收款、跟踪付款、查看利润率和财务报表', icon: Wallet, color: 'bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-300', borderColor: 'role-card-border-rose' },
+  { role: 'super_admin', email: 'admin@nexfab.test', label: '超级管理员', desc: '拥有系统全部权限，可查看所有数据和系统配置', icon: Shield, color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300', borderColor: 'role-card-border-emerald' },
+  { role: 'management', email: 'exec@nexfab.test', label: '管理层', desc: '查看整体业务数据、营收分析、团队绩效和风险预警', icon: Crown, color: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300', borderColor: 'role-card-border-amber' },
+  { role: 'sales_manager', email: 'manager@nexfab.test', label: '销售经理', desc: '管理销售团队、分配询盘、审批报价、追踪团队目标', icon: Users, color: 'bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300', borderColor: 'role-card-border-teal' },
+  { role: 'sales', email: 'sales@nexfab.test', label: '销售专员', desc: '跟进询盘、管理客户、创建报价、处理订单和样品', icon: UserCheck, color: 'bg-sky-100 text-sky-700 dark:bg-sky-900 dark:text-sky-300', borderColor: 'role-card-border-sky' },
+  { role: 'finance', email: 'finance@nexfab.test', label: '财务人员', desc: '管理收款、跟踪付款、查看利润率和财务报表', icon: Wallet, color: 'bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-300', borderColor: 'role-card-border-rose' },
 ]
 
 function RoleSelectionScreen({ onSelect }: { onSelect: (user: User) => void }) {
+  // 修复说明：[可用性]，原因：首屏初始 opacity 为 0，脚本延迟或缓存异常时会呈现空白页。
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-emerald-950 dark:via-background dark:to-teal-950 flex items-center justify-center p-4 workbench-bg">
       <motion.div
         className="max-w-4xl w-full"
-        initial={{ opacity: 0, y: 30 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
@@ -137,7 +138,7 @@ function RoleSelectionScreen({ onSelect }: { onSelect: (user: User) => void }) {
         <div className="text-center mb-10">
           <motion.div
             className="inline-flex items-center gap-3 mb-4"
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={false}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2 }}
           >
@@ -147,7 +148,7 @@ function RoleSelectionScreen({ onSelect }: { onSelect: (user: User) => void }) {
           </motion.div>
           <motion.h1
             className="text-3xl font-bold mb-2 bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent"
-            initial={{ opacity: 0, y: 10 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
           >
@@ -155,7 +156,7 @@ function RoleSelectionScreen({ onSelect }: { onSelect: (user: User) => void }) {
           </motion.h1>
           <motion.p
             className="text-muted-foreground text-lg mb-1"
-            initial={{ opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.35 }}
           >
@@ -163,7 +164,7 @@ function RoleSelectionScreen({ onSelect }: { onSelect: (user: User) => void }) {
           </motion.p>
           <motion.p
             className="text-sm text-emerald-600/70 dark:text-emerald-400/70 mb-2"
-            initial={{ opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
           >
@@ -171,7 +172,7 @@ function RoleSelectionScreen({ onSelect }: { onSelect: (user: User) => void }) {
           </motion.p>
           <motion.p
             className="text-sm text-muted-foreground"
-            initial={{ opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.45 }}
           >
@@ -186,7 +187,7 @@ function RoleSelectionScreen({ onSelect }: { onSelect: (user: User) => void }) {
             return (
               <motion.div
                 key={card.role}
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 + i * 0.1, duration: 0.4 }}
               >
@@ -200,7 +201,7 @@ function RoleSelectionScreen({ onSelect }: { onSelect: (user: User) => void }) {
                       const res = await fetch('/api/auth', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ email: card.email }),
+                        body: JSON.stringify({ email: card.email, password: 'admin' }),
                       })
                       const data = await res.json()
                       if (data.success && data.data) {
@@ -252,7 +253,7 @@ function RoleSelectionScreen({ onSelect }: { onSelect: (user: User) => void }) {
         {/* Footer */}
         <motion.p
           className="text-center text-xs text-muted-foreground mt-8"
-          initial={{ opacity: 0 }}
+          initial={false}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.1 }}
         >
