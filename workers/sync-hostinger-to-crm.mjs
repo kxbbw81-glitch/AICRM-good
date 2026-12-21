@@ -140,12 +140,12 @@ async function listFolderMessages(cliDir, configPath, mailboxId, folderPath, cut
 }
 
 async function processOutboxQueue(args) {
-  const resp = await fetch(`${args.crmUrl}/api/muse/outbox/pending`, {
+  const resp = await fetch(`${args.crmUrl}/api/muse-mail/outbox?status=pending`, {
     headers: { "X-Muse-Token": args.token }
   });
   if (!resp.ok) throw new Error(`拉取待发队列失败 HTTP ${resp.status}`);
   const data = await resp.json();
-  const items = data.items || [];
+  const items = data.data || data.items || [];
   if (!items.length) return 0;
 
   // 建立 mailbox -> { configPath, resourceId } 映射
@@ -175,19 +175,19 @@ async function processOutboxQueue(args) {
       ];
       if (item.displayName) sendArgs.push("--displayname", item.displayName);
       await runHostingerCli(args.cliDir, target.configPath, sendArgs);
-      await fetch(`${args.crmUrl}/api/muse/outbox/${encodeURIComponent(item.id)}/result`, {
-        method: "POST",
+      await fetch(`${args.crmUrl}/api/muse-mail/outbox`, {
+        method: "PATCH",
         headers: { "Content-Type": "application/json", "X-Muse-Token": args.token },
-        body: JSON.stringify({ status: "sent", sentAt: new Date().toISOString() })
+        body: JSON.stringify({ id: item.id, status: "sent", sentAt: new Date().toISOString() })
       });
       sentCount++;
       console.log(`  [已发信] ${item.mailbox} -> ${item.toEmail} (${item.subject})`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      await fetch(`${args.crmUrl}/api/muse/outbox/${encodeURIComponent(item.id)}/result`, {
-        method: "POST",
+      await fetch(`${args.crmUrl}/api/muse-mail/outbox`, {
+        method: "PATCH",
         headers: { "Content-Type": "application/json", "X-Muse-Token": args.token },
-        body: JSON.stringify({ status: "failed", errorMessage: msg.slice(0, 500) })
+        body: JSON.stringify({ id: item.id, status: "failed", errorMessage: msg.slice(0, 500) })
       }).catch(() => undefined);
       console.error(`  [发信失败] ${item.mailbox} -> ${item.toEmail}: ${msg}`);
     }
@@ -373,11 +373,11 @@ async function main() {
     }
   }
 
-  // 按每批 25 条推送给 CRM
+  // 按每批 25 条推送给 CRM POST /api/muse-mail/webhook
   let totalOk = 0;
   for (let i = 0; i < events.length; i += 25) {
     const batch = events.slice(i, i + 25);
-    const resp = await fetch(`${args.crmUrl}/api/muse/events`, {
+    const resp = await fetch(`${args.crmUrl}/api/muse-mail/webhook`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
