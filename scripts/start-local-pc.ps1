@@ -25,6 +25,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $RepoDir "db") | Out-Null
 $localEnv = @"
 DATABASE_URL="file:../db/local.db"
 NEXT_PUBLIC_BASE_PATH=""
+SESSION_COOKIE_SECURE="false"
 AUTH_SECRET="nexfab-local-dev-auth-secret-32chars"
 PII_ENCRYPTION_KEY="nexfab-local-dev-pii-key-32chars"
 MUSE_WEBHOOK_SECRET="nexfab-local-muse-secret"

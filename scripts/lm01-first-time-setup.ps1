@@ -102,6 +102,7 @@ if (Test-Path $targetEnvPath) {
 # NexFab AI CRM Production Environment (LM-01)
 DATABASE_URL="$targetUrl"
 NEXT_PUBLIC_BASE_PATH=""
+SESSION_COOKIE_SECURE="false"
 PORT=$Port
 HOSTNAME="0.0.0.0"
 
@@ -141,6 +142,9 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "prisma generate 失败" }
   & npx.cmd prisma db push
   if ($LASTEXITCODE -ne 0) { throw "prisma db push 失败" }
+
+  & node scripts/seed-local-roles.mjs
+  if ($LASTEXITCODE -ne 0) { throw "初始化默认角色账号失败" }
 
   # 5. 老数据迁移（先盘点演练，再正式写入）
   Write-Step "Step 5/7: 执行 GoodJobCRM -> NexFab AI CRM 数据迁移..."
