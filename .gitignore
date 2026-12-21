@@ -74,3 +74,6 @@ backend/node_modules/
 frontend/node_modules/
 frontend/.next/
 frontend/.next.predeploy.*/
+
+# Local SQLite derived schema
+prisma/schema.local.prisma
