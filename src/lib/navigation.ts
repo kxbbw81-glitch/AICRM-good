@@ -87,8 +87,8 @@ export const NAVIGATION_MODULES: NavigationModule[] = [
     key: 'comms', label: '沟通中心', icon: 'MessageSquare', phase: 'teal',
     roles: ['sales', 'sales_manager', 'management', 'super_admin'],
     items: [
-      { key: 'email-management', label: '邮件管理', description: '邮件管理页面待接入。', ai: true },
-      { key: 'whatsapp', label: 'WhatsApp', description: 'WhatsApp 会话页面待接入。', ai: true },
+      { key: 'email-management', label: '邮件协同分析', description: 'Hostinger 15 邮箱同步 + Muse AI 多邮件客户分析 + 直连发信队列。', existingView: 'mail_collab', ai: true },
+      { key: 'whatsapp', label: 'WhatsApp', description: '独立 WhatsApp 外贸沟通插件（Baileys/Meta + AI 实时翻译）。', existingView: 'whatsapp', ai: true },
       { key: 'social-messages', label: '社媒私信', description: '社媒私信页面待接入。', ai: true },
       { key: 'communication-timeline', label: '沟通时间线', description: '客户沟通时间线页面待接入。', ai: true },
     ],
@@ -98,6 +98,7 @@ export const NAVIGATION_MODULES: NavigationModule[] = [
     roles: ['sales', 'sales_manager', 'management', 'super_admin'],
     items: [
       { key: 'product-pim', label: '产品库（PIM）', description: '复用既有产品资料库。', existingView: 'products', ai: true },
+      { key: 'supplier-center', label: '供应商与批量导入', description: '公司共享供应商库、Excel/CSV 批量导入与邮件客户分级导入。', existingView: 'suppliers' },
       { key: 'rag-qa', label: 'RAG 知识库问答', description: '自然语言问产品问题，答案只引用已审核、未过期文档并标注来源，资料不足明确拒答。', existingView: 'rag_qa', ai: true },
     ],
   },
@@ -105,7 +106,7 @@ export const NAVIGATION_MODULES: NavigationModule[] = [
     key: 'quote', label: '报价中心', icon: 'Tag', phase: 'amber',
     roles: ['sales', 'sales_manager', 'management', 'super_admin'],
     items: [
-      { key: 'quick-quote', label: '快速报价', description: '复用既有报价新建流程，独立秒报价页面待接入。', existingView: 'quotations', ai: true },
+      { key: 'quick-quote', label: 'NexFab 快速报价', description: '91-SKU 3D耗材目录、颜色级联、FX=7、双击改出厂成本、TDS弹窗与PI导出。', existingView: 'quick_quote', ai: true },
       { key: 'quotation-management', label: '报价管理', description: '复用既有报价管理页面。', existingView: 'quotations', ai: true },
     ],
   },

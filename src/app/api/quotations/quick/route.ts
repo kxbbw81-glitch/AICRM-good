@@ -19,7 +19,17 @@ export async function POST(request: NextRequest) {
   if (!auth.ok) return auth.response
   try {
     const body = await request.json()
-    const { customerId, opportunityId, items, currency, tradeTerm, notes, validUntil } = body
+    const {
+      customerId,
+      opportunityId,
+      items,
+      currency,
+      tradeTerm,
+      exchangeRate,
+      marginThreshold,
+      notes,
+      validUntil,
+    } = body
 
     if (!customerId) {
       return NextResponse.json({ success: false, error: 'customerId 必填' }, { status: 400 })
@@ -77,6 +87,13 @@ export async function POST(request: NextRequest) {
     const grossMargin = Number((totalAmount - totalCost).toFixed(2))
     const profitRate = totalAmount > 0 ? Number(((grossMargin / totalAmount) * 100).toFixed(2)) : 0
 
+    const fx = Number(exchangeRate) > 0 ? Number(exchangeRate) : 7
+    const minMarginPct = Number(marginThreshold) > 0 ? Number(marginThreshold) : 15
+    const marginCheckPassed = profitRate >= minMarginPct
+    const marginCheckReason = marginCheckPassed
+      ? null
+      : `毛利率 ${profitRate.toFixed(1)}% 低于风控红线 ${minMarginPct}%，需主管审批`
+
     const quoteNo = genQuoteNo()
     const result = await db.$transaction(async (tx) => {
       const created = await tx.quotation.create({
@@ -86,10 +103,13 @@ export async function POST(request: NextRequest) {
           inquiryId: opportunityId || null,
           tradeTerm: tradeTerm || 'FOB',
           currency: (currency || 'USD').toUpperCase(),
+          exchangeRate: fx,
           totalAmount,
           totalCost,
           profitRate,
-          status: 'draft',
+          marginCheckPassed,
+          marginCheckReason,
+          status: marginCheckPassed ? 'draft' : 'pending',
           notes: notes || null,
           validUntil: validUntil ? new Date(validUntil) : null,
           createdById: auth.user.id,
@@ -97,6 +117,23 @@ export async function POST(request: NextRequest) {
           version: 1,
         },
       })
+      if (!marginCheckPassed) {
+        await tx.approval.upsert({
+          where: { type_refId: { type: 'LOW_MARGIN', refId: created.id } },
+          update: {
+            requester: auth.user.name || auth.user.email,
+            status: 'PENDING',
+            aiRisk: marginCheckReason,
+          },
+          create: {
+            type: 'LOW_MARGIN',
+            refId: created.id,
+            requester: auth.user.name || auth.user.email,
+            status: 'PENDING',
+            aiRisk: marginCheckReason,
+          },
+        })
+      }
       await tx.quotationItem.createMany({
         data: lineItems.map((it) => ({
           quotationId: created.id,

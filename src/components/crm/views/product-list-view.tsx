@@ -206,7 +206,7 @@ export function ProductListView() {
       {viewMode === 'table' ? (
         <DataTable
           columns={tableColumns}
-          data={products as unknown as Record<string, unknown>[]}
+          data={products}
           isLoading={isLoading && products.length === 0}
           emptyMessage="暂无产品数据"
           searchValue=""

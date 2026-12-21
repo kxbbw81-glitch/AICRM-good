@@ -78,16 +78,21 @@ export async function POST(request: NextRequest) {
         marginCheckPassed: profitRate >= 10,
         createdById: body.createdById,
         items: {
-          create: body.items.map((item: Record<string, unknown>) => ({
-            productId: item.productId || null,
-            productName: item.productName,
-            productSpec: item.productSpec,
-            quantity: item.quantity,
-            unit: item.unit || 'PCS',
-            unitPrice: item.unitPrice,
-            cost: item.cost,
-            totalPrice: item.quantity * item.unitPrice,
-          })),
+          create: body.items.map((item: Record<string, unknown>) => {
+            const quantity = Number(item.quantity) || 0
+            const unitPrice = Number(item.unitPrice) || 0
+            const cost = Number(item.cost) || 0
+            return {
+              productId: (item.productId as string) || null,
+              productName: String(item.productName || ''),
+              productSpec: item.productSpec ? String(item.productSpec) : null,
+              quantity,
+              unit: String(item.unit || 'PCS'),
+              unitPrice,
+              cost,
+              totalPrice: quantity * unitPrice,
+            }
+          }),
         },
       },
     })

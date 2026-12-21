@@ -191,6 +191,8 @@ function OrderCard({ order, config, isGlobalDragging, overId }: {
           config.cardBorder,
           isCancelled && 'opacity-60'
         )}
+        {...attributes}
+        {...listeners}
         role="button"
         tabIndex={0}
         aria-label={`查看订单 ${order.orderNo} 的详情`}
@@ -200,8 +202,6 @@ function OrderCard({ order, config, isGlobalDragging, overId }: {
             selectOrder(order.id)
           }
         }}
-        {...attributes}
-        {...listeners}
       >
         <OrderCardContent order={order} config={config} />
       </motion.div>

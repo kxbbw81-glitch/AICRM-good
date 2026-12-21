@@ -272,10 +272,10 @@ export function InquiryDetailDrawer() {
                                   {format(new Date(act.createdAt as string), 'MM-dd HH:mm', { locale: zhCN })}
                                 </span>
                               </div>
-                              {act.content && (
+                              {Boolean(act.content) && (
                                 <p className="text-sm text-muted-foreground mt-0.5 pl-7">{act.content as string}</p>
                               )}
-                              {!act.content && act.subject && (
+                              {!act.content && Boolean(act.subject) && (
                                 <p className="text-sm text-muted-foreground mt-0.5 pl-7">{act.subject as string}</p>
                               )}
                             </div>
@@ -349,10 +349,10 @@ export function InquiryDetailDrawer() {
                       </div>
                       <div className="flex items-center gap-2">
                         <StatusBadge status={q.status as string} type="quotation" />
-                        {q.creator && <span className="text-xs text-muted-foreground">{q.creator.name as string}</span>}
+                        {Boolean(q.creator) && <span className="text-xs text-muted-foreground">{String((q.creator as Record<string, unknown>)?.name || '')}</span>}
                       </div>
                     </div>
-                    {q.items && (q.items as Record<string, unknown>[]).length > 0 && (
+                    {Array.isArray(q.items) && (q.items as Record<string, unknown>[]).length > 0 && (
                       <div className="mt-2 pt-2 border-t">
                         {(q.items as Record<string, unknown>[]).map((item, idx) => (
                           <div key={idx} className="flex justify-between text-xs py-0.5">

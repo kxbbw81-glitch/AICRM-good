@@ -73,7 +73,7 @@ export function InquiryListView() {
         return (
           <div>
             <p className="text-sm">{customer?.companyName as string || '未关联'}</p>
-            {customer?.country && <p className="text-xs text-muted-foreground">{getCountryFlag(customer.country as string)} {customer.country as string}</p>}
+            {Boolean(customer?.country) && <p className="text-xs text-muted-foreground">{getCountryFlag(customer?.country as string)} {customer?.country as string}</p>}
           </div>
         )
       },
@@ -82,7 +82,7 @@ export function InquiryListView() {
       key: 'source',
       header: '来源',
       render: (item: Record<string, unknown>) => (
-        <span className="text-xs text-muted-foreground">{INQUIRY_SOURCE_LABELS[item.source as string] || item.source}</span>
+        <span className="text-xs text-muted-foreground">{INQUIRY_SOURCE_LABELS[item.source as string] || String(item.source || '')}</span>
       ),
     },
     {

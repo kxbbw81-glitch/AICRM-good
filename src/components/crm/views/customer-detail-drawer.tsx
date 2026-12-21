@@ -242,7 +242,7 @@ export function CustomerDetailDrawer() {
                       {customer.activities.slice(0, 5).map((act: Record<string, unknown>) => (
                         <div key={act.id as string} className="flex items-start gap-2 text-xs">
                           <span className="text-muted-foreground shrink-0">{format(new Date(act.createdAt as string), 'MM-dd HH:mm')}</span>
-                          <span className="font-medium">{(act.user as Record<string, unknown>)?.name || '系统'}</span>
+                          <span className="font-medium">{String((act.user as Record<string, unknown>)?.name || '系统')}</span>
                           <span className="text-muted-foreground">{act.subject as string || act.type as string}</span>
                         </div>
                       ))}
@@ -278,12 +278,12 @@ export function CustomerDetailDrawer() {
                         <div>
                           <p className="font-medium text-sm flex items-center gap-1.5">
                             {contact.name as string}
-                            {contact.isDecisionMaker && <Star className="h-3 w-3 text-amber-500 fill-amber-500" />}
+                            {Boolean(contact.isDecisionMaker) && <Star className="h-3 w-3 text-amber-500 fill-amber-500" />}
                           </p>
                           <p className="text-xs text-muted-foreground">{contact.position as string || ''}</p>
                         </div>
                       </div>
-                      {contact.isDecisionMaker && <Badge className="text-xs bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800">决策者</Badge>}
+                      {Boolean(contact.isDecisionMaker) && <Badge className="text-xs bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800">决策者</Badge>}
                     </div>
                     <div className="mt-2 flex items-center gap-2">
                       <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-rose-600" onClick={() => {
@@ -296,9 +296,9 @@ export function CustomerDetailDrawer() {
                       </Button>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-4 text-xs text-muted-foreground">
-                      {contact.email && <span className="flex items-center gap-1 hover:text-emerald-600 transition-colors"><Mail className="h-3 w-3" />{contact.email as string}</span>}
-                      {contact.phone && <span className="flex items-center gap-1 hover:text-emerald-600 transition-colors"><Phone className="h-3 w-3" />{contact.phone as string}</span>}
-                      {contact.whatsapp && <span className="flex items-center gap-1 hover:text-emerald-600 transition-colors"><MessageCircle className="h-3 w-3" />{contact.whatsapp as string}</span>}
+                      {Boolean(contact.email) && <span className="flex items-center gap-1 hover:text-emerald-600 transition-colors"><Mail className="h-3 w-3" />{contact.email as string}</span>}
+                      {Boolean(contact.phone) && <span className="flex items-center gap-1 hover:text-emerald-600 transition-colors"><Phone className="h-3 w-3" />{contact.phone as string}</span>}
+                      {Boolean(contact.whatsapp) && <span className="flex items-center gap-1 hover:text-emerald-600 transition-colors"><MessageCircle className="h-3 w-3" />{contact.whatsapp as string}</span>}
                     </div>
                   </Card>
                 )) : (

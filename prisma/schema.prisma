@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -62,7 +62,7 @@ model PermissionTemplate {
   name            String   @unique
   code            String   @unique
   description     String   @default("")
-  permissionsJson String   @default("{}") // { resource: [actions] }
+  permissionsJson String   @default("{}") @db.Text // { resource: [actions] }
   isBuiltin       Boolean  @default(false)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -74,7 +74,7 @@ model PermissionTemplate {
 model AiSetting {
   id        String   @id @default(cuid())
   key       String   @unique // ai.provider / ai.baseUrl / ai.model / ai.apiKey
-  value     String
+  value     String   @db.Text
   updatedAt DateTime @updatedAt
 }
 
@@ -88,7 +88,7 @@ model AiProviderConfig {
   provider        String           @default("openai-compatible") // openai-compatible / anthropic / gemini
   baseUrl         String           @default("")
   model           String           @default("")
-  apiKeyEncrypted String           @default("") // AES-256-GCM: base64(iv):base64(ct):base64(tag)
+  apiKeyEncrypted String           @default("") @db.Text // AES-256-GCM: base64(iv):base64(ct):base64(tag)
   temperature     Float            @default(0.4)
   enabled         Boolean          @default(true)
   isDefault       Boolean          @default(false)
@@ -130,7 +130,7 @@ model AgentMessage {
   conversationId String
   conversation   AgentConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   role           String // user / assistant
-  content        String
+  content        String            @db.LongText
   createdAt      DateTime          @default(now())
 }
 
@@ -159,8 +159,8 @@ model AgentSkill {
   icon       String             @default("⚡")
   src        String             @default("custom") // builtin / custom
   on         Boolean            @default(true)
-  desc       String             @default("")
-  params     String             @default("{}") // JSON 字符串
+  desc       String             @default("") @db.Text
+  params     String             @default("{}") @db.Text // JSON 字符串
   sortOrder  Int                @default(0)
   createdAt  DateTime           @default(now())
   updatedAt  DateTime           @updatedAt
@@ -179,10 +179,10 @@ model Customer {
   customerLevel String    @default("C") // A/B/C/D
   source        String    @default("manual") // exhibition/b2b/social_media/referral/manual
   status        String    @default("active") // active/inactive/lost
-  tags          String    @default("[]") // JSON array
-  notes         String?
+  tags          String    @default("[]") @db.Text // JSON array
+  notes         String?   @db.Text
   aiScore       Float     @default(0)
-  aiProfile     String? // JSON
+  aiProfile     String?   @db.LongText // JSON
   ownerId       String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -207,15 +207,15 @@ model Contact {
   phone              String?
   whatsapp           String?
   // 修复说明：[P0-PII 静态加密]，原因：联系人联系方式仅以明文列保存会使迁移后的旧 PII 安全边界回退；写入时保留空明文字段，只保存密文与不可逆检索哈希。
-  emailCiphertext    String?
-  phoneCiphertext    String?
-  whatsappCiphertext String?
+  emailCiphertext    String?  @db.Text
+  phoneCiphertext    String?  @db.Text
+  whatsappCiphertext String?  @db.Text
   emailHash          String?
   phoneHash          String?
   whatsappHash       String?
   position           String?
   isDecisionMaker    Boolean  @default(false)
-  notes              String?
+  notes              String?  @db.Text
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
@@ -230,18 +230,34 @@ model Contact {
 model Product {
   id            String   @id @default(cuid())
   tenantId      Int      @default(1)
-  productCode   String   @unique
-  name          String
-  nameEn        String?
-  category      String?
-  specification String?
-  unit          String   @default("PCS")
-  costPrice     Float    @default(0)
-  minPrice      Float    @default(0)
-  standardPrice Float    @default(0)
-  description   String?
-  imageUrl      String?
-  keywords      String   @default("[]") // JSON array
+  productCode    String   @unique
+  name           String
+  nameEn         String?
+  model          String?
+  category       String?
+  specification  String?
+  unit           String   @default("PCS")
+  costPrice      Float    @default(0)
+  costCurrency   String   @default("CNY")
+  minPrice       Float    @default(0)
+  standardPrice  Float    @default(0)
+  hsCode         String?
+  material       String?
+  color          String?  @db.Text
+  moq            Int      @default(1)
+  certifications String?
+  netWeight      Float    @default(0)
+  packWeight     Float    @default(0)
+  packLength     Float    @default(0)
+  packWidth      Float    @default(0)
+  packHeight     Float    @default(0)
+  unitsPerCarton Int      @default(1)
+  tiersNoTaxJson String?  @db.Text
+  tiersTaxJson   String?  @db.Text
+  description    String?  @db.LongText
+  descriptionEn  String?  @db.Text
+  imageUrl       String?  @db.Text
+  keywords       String   @default("[]") @db.Text // JSON array
   categoryId    String?
   specs         Json?
   packing       Json?
@@ -292,8 +308,8 @@ model Inquiry {
   inquiryNo         String    @unique
   source            String    @default("email") // email/website/whatsapp/exhibition/b2b_alibaba/linkedin/social_media
   subject           String?
-  content           String?
-  contentTranslated String?
+  content           String?   @db.LongText
+  contentTranslated String?   @db.LongText
   language          String    @default("en")
   status            String    @default("new") // new/assigned/following/quoted/won/lost/pooled/closed
   priority          String    @default("normal") // low/normal/high/urgent
@@ -302,8 +318,8 @@ model Inquiry {
   lastFollowUpAt    DateTime?
   isInPool          Boolean   @default(false)
   poolEnteredAt     DateTime?
-  aiAnalysis        String? // JSON
-  aiReplyDraft      String?
+  aiAnalysis        String?   @db.LongText // JSON
+  aiReplyDraft      String?   @db.LongText
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
@@ -378,10 +394,10 @@ model Quotation {
   profitRate        Float     @default(0)
   status            String    @default("draft") // draft/sent/accepted/rejected/expired/cancelled
   validUntil        DateTime?
-  notes             String?
-  aiSuggestion      String? // JSON
+  notes             String?   @db.Text
+  aiSuggestion      String?   @db.LongText // JSON
   marginCheckPassed Boolean?
-  marginCheckReason String?
+  marginCheckReason String?   @db.Text
   approvedBy        String?
   approvedAt        DateTime?
   createdById       String?
@@ -420,8 +436,8 @@ model QuoteVersion {
   id          String    @id @default(cuid())
   quotationId String
   version     Int
-  itemsJson   String    @default("[]") // 明细快照 JSON
-  notes       String?
+  itemsJson   String    @default("[]") @db.LongText // 明细快照 JSON
+  notes       String?   @db.Text
   totalAmount Float     @default(0)
   totalCost   Float     @default(0)
   grossMargin Float     @default(0)
@@ -476,7 +492,7 @@ model OrderItem {
   unitCost     Float   @default(0)
   amount       Float   @default(0)
   cost         Float   @default(0)
-  snapshotJson String  @default("{}")
+  snapshotJson String  @default("{}") @db.LongText
   order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
@@ -518,7 +534,7 @@ model Activity {
   tenantId   Int       @default(1)
   type       String // follow_up/email/call/meeting/note/system
   subject    String?
-  content    String?
+  content    String?   @db.LongText
   entityType String? // customer/inquiry/quotation/order
   entityId   String?
   userId     String?
@@ -571,15 +587,15 @@ model SocialPost {
   id          String    @id @default(cuid())
   tenantId    Int       @default(1)
   title       String
-  content     String
+  content     String    @db.LongText
   platform    String // linkedin/facebook/twitter/instagram/alibaba
   status      String    @default("draft") // draft/scheduled/published/failed
   scheduledAt DateTime?
   publishedAt DateTime?
   customerId  String?
   productId   String?
-  mediaUrls   String    @default("[]") // JSON array
-  tags        String    @default("[]") // JSON array
+  mediaUrls   String    @default("[]") @db.Text // JSON array
+  tags        String    @default("[]") @db.Text // JSON array
   likes       Int       @default(0)
   comments    Int       @default(0)
   shares      Int       @default(0)
@@ -616,7 +632,7 @@ model SystemMirror {
   lastKnownVersion   String    @default("") // 上次检查返回的最新版本
   lastManifestSha256 String    @default("") // manifest.json SHA256
   lastSignatureValid Boolean? // 签名校验结果（null=未校验）
-  lastChangelog      String    @default("") // 上次 changelog
+  lastChangelog      String    @default("") @db.LongText // 上次 changelog
   lastBackupFile     String    @default("") // 更新前自动备份文件名
   lastBackupAt       DateTime?
   updatedAt          DateTime  @updatedAt
@@ -638,9 +654,9 @@ model MaintenanceLog {
   fileName        String    @default("")
   fileSize        Int       @default(0)
   fileSha256      String    @default("")
-  errorMessage    String    @default("")
-  tableStatsJson  String    @default("{}") // { table: { rows, ok } }
-  eventsJson      String    @default("[]") // DatabaseMaintenanceEvent[]
+  errorMessage    String    @default("") @db.Text
+  tableStatsJson  String    @default("{}") @db.LongText // { table: { rows, ok } }
+  eventsJson      String    @default("[]") @db.LongText // DatabaseMaintenanceEvent[]
   actorId         String?
   actor           User?     @relation("MaintenanceActor", fields: [actorId], references: [id])
   createdAt       DateTime  @default(now())
@@ -648,4 +664,125 @@ model MaintenanceLog {
 
   @@index([type, status])
   @@index([createdAt])
+}
+
+// ============ Supplier（公司共享供应链资产，移植自 GoodJobCRM） ============
+model Supplier {
+  id              String   @id @default(cuid())
+  tenantId        Int      @default(1)
+  code            String   @unique
+  company         String
+  companyFullName String   @default("")
+  country         String   @default("China")
+  category        String   @default("")
+  contact         String   @default("")
+  phone           String   @default("")
+  email           String   @default("")
+  wechat          String   @default("")
+  website         String   @default("")
+  address         String   @default("") @db.Text
+  paymentTerm     String   @default("")
+  leadTimeDays    Int      @default(0)
+  grade           String   @default("B") // A/B/C/D
+  status          String   @default("active") // active/evaluating/paused
+  source          String   @default("manual")
+  remark          String   @default("") @db.Text
+  ownerId         String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, grade])
+  @@index([company])
+}
+
+// ============ Hostinger 15 邮箱 + Muse 邮件协同分析 ============
+model MuseMailThread {
+  id              String            @id @default(cuid())
+  tenantId        Int               @default(1)
+  mailbox         String            @default("")
+  customerEmail   String
+  customerDomain  String            @default("")
+  customerName    String            @default("")
+  company         String            @default("")
+  country         String            @default("")
+  customerId      String?
+  ownerId         String?
+  ownerName       String            @default("")
+  takeoverStatus  String            @default("ai_active") // ai_active / human_takeover / paused / closed
+  takeoverBy      String            @default("")
+  takeoverAt      DateTime?
+  takeoverReason  String            @default("") @db.Text
+  subjectLatest   String            @default("") @db.VarChar(300)
+  snippetLatest   String            @default("") @db.Text
+  lastDirection   String            @default("inbound") // inbound / outbound_muse / outbound_human / draft_muse
+  lastMessageAt   DateTime          @default(now())
+  messageCount    Int               @default(0)
+  inboundCount    Int               @default(0)
+  museReplyCount  Int               @default(0)
+  humanReplyCount Int               @default(0)
+  unreadCount     Int               @default(0)
+  intentGrade     String            @default("") // A / B / C / D / ""
+  stageLabel      String            @default("")
+  aiAnalysisJson  String?           @db.LongText
+  aiAnalyzedAt    DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  messages        MuseMailMessage[]
+  outboxItems     MuseMailOutbox[]
+
+  @@index([customerEmail])
+  @@index([mailbox])
+  @@index([lastMessageAt])
+  @@index([intentGrade])
+}
+
+model MuseMailMessage {
+  id                String         @id @default(cuid())
+  tenantId          Int            @default(1)
+  threadId          String
+  mailbox           String         @default("")
+  externalMessageId String         @default("")
+  externalThreadId  String         @default("")
+  direction         String         @default("inbound") // inbound / outbound_muse / outbound_human / draft_muse
+  fromEmail         String         @default("")
+  fromName          String         @default("")
+  toEmail           String         @default("")
+  ccEmailsJson      String?        @db.Text
+  subject           String         @default("") @db.VarChar(300)
+  bodyText          String?        @db.LongText
+  bodyHtml          String?        @db.LongText
+  museRuleName      String         @default("")
+  museDecision      String?        @db.Text
+  museRawMetaJson   String?        @db.LongText
+  sentAt            DateTime       @default(now())
+  createdAt         DateTime       @default(now())
+
+  thread            MuseMailThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, sentAt])
+  @@index([externalMessageId])
+}
+
+model MuseMailOutbox {
+  id            String         @id @default(cuid())
+  tenantId      Int            @default(1)
+  threadId      String
+  mailbox       String
+  toEmail       String
+  ccEmailsJson  String?        @db.Text
+  subject       String         @default("") @db.VarChar(300)
+  bodyText      String         @db.LongText
+  displayName   String         @default("")
+  status        String         @default("pending") // pending / sending / sent / failed
+  errorMessage  String?        @db.Text
+  createdBy     String         @default("")
+  createdByName String         @default("")
+  createdAt     DateTime       @default(now())
+  sentAt        DateTime?
+
+  thread        MuseMailThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([threadId, createdAt])
 }

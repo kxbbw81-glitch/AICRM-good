@@ -191,6 +191,8 @@ function InquiryCard({ inquiry, config, isLost, isGlobalDragging, overId }: {
           config.cardBorder,
           isLost && 'opacity-60'
         )}
+        {...attributes}
+        {...listeners}
         role="button"
         tabIndex={0}
         aria-label={`查看询盘 ${inquiry.inquiryNo} 的详情`}
@@ -200,8 +202,6 @@ function InquiryCard({ inquiry, config, isLost, isGlobalDragging, overId }: {
             selectInquiry(inquiry.id)
           }
         }}
-        {...attributes}
-        {...listeners}
       >
         <InquiryCardContent inquiry={inquiry} config={config} isLost={isLost} />
       </motion.div>

@@ -62,6 +62,10 @@ import { RagQaView } from '@/components/crm/views/rag-qa-view'
 import { BusinessCardOcrView } from '@/components/crm/views/business-card-ocr-view'
 import { DatabaseMaintenanceView } from '@/components/crm/views/database-maintenance-view'
 import { SystemSettingsView } from '@/components/crm/views/system-settings-view'
+import { QuickQuoteView } from '@/components/crm/views/quick-quote-view'
+import { MailCollabView } from '@/components/crm/views/mail-collab-view'
+import { WhatsAppEmbedView } from '@/components/crm/views/whatsapp-embed-view'
+import { SupplierImportView } from '@/components/crm/views/supplier-import-view'
 import { NavigationPlaceholderView } from '@/components/crm/views/navigation-placeholder-view'
 import { getNavigationModule, getNavigationSubItem } from '@/lib/navigation'
 
@@ -125,60 +129,54 @@ const roleCards = [
 ]
 
 function RoleSelectionScreen({ onSelect }: { onSelect: (user: User) => void }) {
-  // 修复说明：[可用性]，原因：首屏初始 opacity 为 0，脚本延迟或缓存异常时会呈现空白页。
+  // NexFab 3D 官方 VI 视觉规范：深海工业蓝 + 3D 立方体标识 + 91-SKU/15邮箱规格卡
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-emerald-950 dark:via-background dark:to-teal-950 flex items-center justify-center p-4 workbench-bg">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-[#0b1f3a] to-slate-900 text-slate-50 flex items-center justify-center p-4">
       <motion.div
-        className="max-w-4xl w-full"
+        className="max-w-5xl w-full"
         initial={false}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
+        transition={{ duration: 0.5 }}
       >
-        {/* Header */}
-        <div className="text-center mb-10">
-          <motion.div
-            className="inline-flex items-center gap-3 mb-4"
-            initial={false}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2 }}
-          >
-            <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-600/25">
-              <Zap className="h-8 w-8" />
+        {/* NexFab 3D VI Brand Header & Spec Card */}
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8 p-6 rounded-2xl border border-sky-500/20 bg-slate-900/60 backdrop-blur">
+          <div className="flex items-center gap-4">
+            <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-sky-500 via-blue-600 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-sky-500/30 shrink-0">
+              <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2">
+                <polygon points="16,3 28,10 28,22 16,29 4,22 4,10" />
+                <polyline points="4,10 16,17 28,10" />
+                <line x1="16" y1="17" x2="16" y2="29" />
+              </svg>
             </div>
-          </motion.div>
-          <motion.h1
-            className="text-3xl font-bold mb-2 bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent"
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            NexFab AI CRM
-          </motion.h1>
-          <motion.p
-            className="text-muted-foreground text-lg mb-1"
-            initial={false}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.35 }}
-          >
-            外贸智能客户管理系统
-          </motion.p>
-          <motion.p
-            className="text-sm text-emerald-600/70 dark:text-emerald-400/70 mb-2"
-            initial={false}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-          >
-            AI驱动 · 高效跟进 · 全球客户一站管理
-          </motion.p>
-          <motion.p
-            className="text-sm text-muted-foreground"
-            initial={false}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.45 }}
-          >
-            选择一个角色身份进入系统演示
-          </motion.p>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
+                  NexFab 3D AI CRM
+                </h1>
+                <Badge className="bg-sky-500/20 text-sky-300 border-sky-400/30">MySQL Edition</Badge>
+              </div>
+              <p className="text-sm text-slate-300 mt-0.5">
+                3D 打印耗材外贸智能业务系统 · 获客 · 协同 · 快报价 · 履约复购闭环
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-3 text-center text-xs w-full md:w-auto">
+            <div className="px-3 py-2 rounded-lg bg-slate-800/80 border border-slate-700/80">
+              <div className="font-mono font-bold text-sky-400 text-base">91 SKU</div>
+              <div className="text-slate-400 mt-0.5">3D 耗材快报价</div>
+            </div>
+            <div className="px-3 py-2 rounded-lg bg-slate-800/80 border border-slate-700/80">
+              <div className="font-mono font-bold text-teal-400 text-base">15 邮箱</div>
+              <div className="text-slate-400 mt-0.5">Hostinger+Muse</div>
+            </div>
+            <div className="px-3 py-2 rounded-lg bg-slate-800/80 border border-slate-700/80">
+              <div className="font-mono font-bold text-amber-400 text-base">AI 风控</div>
+              <div className="text-slate-400 mt-0.5">审批/复购/TDS</div>
+            </div>
+          </div>
         </div>
+
+        <p className="text-xs text-slate-400 mb-3 px-1">选择角色身份进入 NexFab 3D AI CRM 工作台：</p>
 
         {/* Role Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -223,6 +221,9 @@ function RoleSelectionScreen({ onSelect }: { onSelect: (user: User) => void }) {
                         passwordHash: null,
                         avatar: null,
                         additionalRoles: '[]',
+                        dataScope: 'global',
+                        teamId: null,
+                        permissionTemplateId: null,
                         isActive: true,
                         createdAt: new Date(),
                         updatedAt: new Date(),
@@ -321,6 +322,10 @@ function ModuleView() {
       case 'business_card_ocr': return <BusinessCardOcrView />
       case 'database_maintenance': return <DatabaseMaintenanceView />
       case 'system_settings': return <SystemSettingsView />
+      case 'quick_quote': return <QuickQuoteView />
+      case 'mail_collab': return <MailCollabView />
+      case 'whatsapp': return <WhatsAppEmbedView />
+      case 'suppliers': return <SupplierImportView />
       default: return <WorkbenchView />
     }
   }

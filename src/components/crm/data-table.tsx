@@ -112,7 +112,11 @@ export function DataTable<T extends Record<string, unknown>>({
       const aVal = a[sortKey]
       const bVal = b[sortKey]
       if (aVal === bVal) return 0
-      const cmp = aVal < bVal ? -1 : 1
+      if (typeof aVal === 'number' && typeof bVal === 'number') {
+        const cmp = aVal < bVal ? -1 : 1
+        return sortDir === 'asc' ? cmp : -cmp
+      }
+      const cmp = String(aVal ?? '').localeCompare(String(bVal ?? ''))
       return sortDir === 'asc' ? cmp : -cmp
     })
   }, [filteredData, sortKey, sortDir])

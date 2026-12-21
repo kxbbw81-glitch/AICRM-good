@@ -1,0 +1,56 @@
+name: Auto Deploy NexFab AI CRM (LM-01)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: nexfab-aicrm-lm01-deploy
+  cancel-in-progress: false
+
+jobs:
+  verify-build:
+    name: Cloud TypeCheck & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci || npm install --no-audit --no-fund
+
+      - name: Validate Prisma MySQL schema & TypeScript
+        env:
+          DATABASE_URL: "mysql://root:placeholder@127.0.0.1:3306/nexfab_crm"
+        run: |
+          npx prisma validate
+          npx prisma generate
+          npx tsc --noEmit --pretty false
+
+      - name: Production Next.js build
+        env:
+          DATABASE_URL: "mysql://root:placeholder@127.0.0.1:3306/nexfab_crm"
+          NEXT_PUBLIC_BASE_PATH: ""
+        run: npx next build
+
+  deploy:
+    name: Zero-Data-Loss Deploy on LM-01
+    needs: verify-build
+    runs-on: [self-hosted, windows, goodjob-lm01]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build, sync MySQL schema, swap standalone app & healthcheck
+        shell: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
+        run: |
+          & "$env:GITHUB_WORKSPACE\scripts\windows-server-deploy.ps1" -SourceDir "$env:GITHUB_WORKSPACE" -ServerRoot "D:\NexFabAICRM" -Port 3000

@@ -131,6 +131,8 @@ function SortablePaymentCard({ item, col, isGlobalDragging, overId }: {
         transition={{ type: 'spring', stiffness: 400, damping: 25 }}
       >
         <div
+          {...attributes}
+          {...listeners}
           role="button"
           tabIndex={0}
           className={cn(
@@ -140,8 +142,6 @@ function SortablePaymentCard({ item, col, isGlobalDragging, overId }: {
           onClick={() => !isGlobalDragging && item.order?.id && selectOrder(item.order.id)}
           onKeyDown={(e) => { if (!isGlobalDragging && (e.key === 'Enter' || e.key === ' ') && item.order?.id) selectOrder(item.order.id) }}
           aria-label={`查看付款 ${item.order?.orderNo || ''} 的详情`}
-          {...attributes}
-          {...listeners}
         >
           <PaymentCardContent item={item} col={col} />
         </div>

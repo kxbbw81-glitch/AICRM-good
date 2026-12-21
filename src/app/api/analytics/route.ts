@@ -266,12 +266,13 @@ export async function GET(request: NextRequest) {
     // 10. Average deal cycle (inquiry created -> order created, in days)
     const wonInquiries = await db.inquiry.findMany({
       where: { status: 'won' },
-      select: { id: true, createdAt: true },
+      select: { id: true, customerId: true, createdAt: true },
     })
 
     let totalCycleDays = 0
     let cycleCount = 0
     for (const inquiry of wonInquiries) {
+      if (!inquiry.customerId) continue
       const order = await db.order.findFirst({
         where: { customerId: inquiry.customerId, status: { not: 'cancelled' } },
         select: { createdAt: true },

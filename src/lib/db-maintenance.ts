@@ -3,7 +3,11 @@ import { promises as fs } from 'fs'
 import { createReadStream } from 'fs'
 import path from 'path'
 import { createHash, randomUUID } from 'node:crypto'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 
+const execFileAsync = promisify(execFile)
+const IS_MYSQL = (process.env.DATABASE_URL || '').startsWith('mysql://')
 const DB_PATH = path.join(process.cwd(), 'db', 'custom.db')
 const BACKUP_DIR = path.join(process.cwd(), 'db', 'backups')
 export const KEEP_BACKUPS = 7
@@ -41,7 +45,7 @@ async function sha256Path(filePath: string): Promise<string> {
 export async function beginBackup(opts: { actorId?: string }): Promise<{ id: string; fileName: string }> {
   const now = new Date()
   const stamp = `${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`
-  const fileName = `nexfab-backup-${stamp}.db`
+  const fileName = IS_MYSQL ? `nexfab-backup-${stamp}.sql` : `nexfab-backup-${stamp}.db`
 
   const log = await db.maintenanceLog.create({
     data: { type: 'backup', status: 'running', phase: 'inventory', fileName, actorId: opts.actorId || null },
@@ -66,11 +70,29 @@ async function executeBackup(logId: string, fileName: string): Promise<void> {
     events.push(newEvent('info', 'inventory', `开始备份到 ${fileName}`))
     await db.maintenanceLog.update({ where: { id: logId }, data: { eventsJson: JSON.stringify(events) } })
 
-    await fs.copyFile(DB_PATH, dest)
+    if (IS_MYSQL) {
+      const parsed = new URL(process.env.DATABASE_URL!)
+      const dbName = parsed.pathname.replace(/^\//, '')
+      const args = [
+        '-h', parsed.hostname || '127.0.0.1',
+        '-P', parsed.port || '3306',
+        '-u', decodeURIComponent(parsed.username || 'root'),
+        '--single-transaction',
+        '--routines',
+        '--triggers',
+        dbName,
+      ]
+      const env = { ...process.env }
+      if (parsed.password) env.MYSQL_PWD = decodeURIComponent(parsed.password)
+      const { stdout } = await execFileAsync('mysqldump', args, { env, maxBuffer: 100 * 1024 * 1024 })
+      await fs.writeFile(dest, stdout, 'utf8')
+    } else {
+      await fs.copyFile(DB_PATH, dest)
+    }
     const st = await fs.stat(dest)
     const sha = await sha256Path(dest)
 
-    const files = (await fs.readdir(BACKUP_DIR)).filter((f) => f.endsWith('.db'))
+    const files = (await fs.readdir(BACKUP_DIR)).filter((f) => f.endsWith('.db') || f.endsWith('.sql'))
     let cleaned = 0
     if (files.length > KEEP_BACKUPS) {
       const stats = await Promise.all(files.map(async (f) => ({ f, t: (await fs.stat(path.join(BACKUP_DIR, f))).mtimeMs })))

@@ -279,7 +279,7 @@ export function UserManagementView() {
         name: formName.trim(),
         email: formEmail.trim(),
         primaryRole: formRole,
-        department: formDepartment.trim() || undefined,
+        department: formDepartment.trim(),
       })
     } finally {
       setFormSubmitting(false)

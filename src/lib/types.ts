@@ -46,6 +46,10 @@ export type ModuleKey =
   | 'business_card_ocr'
   | 'database_maintenance'
   | 'system_settings'
+  | 'quick_quote'
+  | 'mail_collab'
+  | 'whatsapp'
+  | 'suppliers'
 
 export interface NavItem {
   key: ModuleKey

@@ -153,14 +153,14 @@ function SortableQuotationCard({ item, col, isGlobalDragging, overId }: {
         transition={{ type: 'spring', stiffness: 400, damping: 25 }}
       >
         <div
+          {...attributes}
+          {...listeners}
           role="button"
           tabIndex={0}
           className="kanban-card rounded-lg p-3 bg-card border cursor-grab active:cursor-grabbing hover:shadow-sm"
           onClick={() => !isGlobalDragging && selectQuotation(item.id)}
           onKeyDown={(e) => { if (!isGlobalDragging && (e.key === 'Enter' || e.key === ' ')) selectQuotation(item.id) }}
           aria-label={`查看报价 ${item.quoteNo} 的详情`}
-          {...attributes}
-          {...listeners}
         >
           <QuotationCardContent item={item} col={col} />
         </div>

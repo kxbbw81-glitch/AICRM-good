@@ -84,7 +84,9 @@ export async function GET() {
         .sort((a, b) => (b._sum.totalAmount || 0) - (a._sum.totalAmount || 0))
         .slice(0, 10)
         .map(async (r) => {
-          const customer = await db.customer.findUnique({ where: { id: r.customerId }, select: { companyName: true, country: true } })
+          const customer = r.customerId
+            ? await db.customer.findUnique({ where: { id: r.customerId }, select: { companyName: true, country: true } })
+            : null
           return { name: customer?.companyName || 'Unknown', country: customer?.country ?? '', revenue: r._sum.totalAmount || 0 }
         })
     )
@@ -132,8 +134,8 @@ export async function GET() {
               type: 'overdue_payment' as const,
               level: 'danger' as const,
               message: overdueAmt > 0
-                ? `${p.order.customer.companyName} 逾期款项 $${overdueAmt.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
-                : `${p.order.customer.companyName} 有逾期未确认的付款`,
+                ? `${p.order.customer?.companyName || p.order.orderNo} 逾期款项 $${overdueAmt.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
+                : `${p.order.customer?.companyName || p.order.orderNo} 有逾期未确认的付款`,
               entityType: 'payment',
               entityId: p.id,
             }
