@@ -117,8 +117,8 @@ export const NAVIGATION_MODULES: NavigationModule[] = [
       { key: 'sample-management', label: '样品管理', description: '复用既有样品管理页面。', existingView: 'samples', ai: true },
       { key: 'contract-orders', label: '合同订单', description: '复用既有订单管理页面。', existingView: 'orders', ai: true },
       { key: 'production-tracking', label: '生产跟踪', description: '生产跟踪页面待接入。', ai: true },
-      { key: 'logistics-management', label: '物流管理', description: '物流管理页面待接入。', ai: true },
-      { key: 'document-management', label: '单证管理', description: '单证管理页面待接入。', ai: true },
+      { key: 'logistics-management', label: '物流与装柜', description: '国际快递/海运运单追踪 + 20GP/40GP/40HQ 3D耗材装柜体积重量计算器。', existingView: 'logistics', ai: true },
+      { key: 'document-management', label: '单证管理', description: '一键从报价/订单生成 PI 形式发票、CI 商业发票、PL 装箱单与外贸合同并打印导出。', existingView: 'trade_documents', ai: true },
     ],
   },
   {

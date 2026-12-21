@@ -786,3 +786,70 @@ model MuseMailOutbox {
   @@index([status, createdAt])
   @@index([threadId, createdAt])
 }
+
+// ============ Batch A：外贸单证中心（PI / CI / PL / SC） ============
+model TradeDocument {
+  id            String   @id @default(cuid())
+  tenantId      Int      @default(1)
+  docNo         String   @unique
+  docType       String // PI / CI / PL / SC
+  status        String   @default("draft") // draft / issued / signed / archived
+  customerId    String?
+  customerName  String   @default("")
+  orderId       String?
+  quotationId   String?
+  tradeTerm     String   @default("FOB")
+  currency      String   @default("USD")
+  paymentTerm   String   @default("T/T 30% deposit, 70% before shipment")
+  portOfLoading String   @default("Shenzhen / Ningbo, China")
+  portOfDest    String   @default("")
+  totalAmount   Float    @default(0)
+  totalCartons  Int      @default(0)
+  totalGrossKg  Float    @default(0)
+  totalNetKg    Float    @default(0)
+  totalCbm      Float    @default(0)
+  itemsJson     String   @default("[]") @db.LongText
+  notes         String?  @db.Text
+  createdById   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([docType, status])
+  @@index([customerId])
+  @@index([orderId])
+}
+
+// ============ Batch A：国际物流跟踪与装柜方案 ============
+model Shipment {
+  id             String    @id @default(cuid())
+  tenantId       Int       @default(1)
+  shipmentNo     String    @unique
+  orderId        String?
+  customerId     String?
+  customerName   String    @default("")
+  carrier        String    @default("DHL") // DHL / FedEx / UPS / Sea FCL / Sea LCL / Air
+  trackingNo     String    @default("")
+  blNo           String    @default("")
+  containerType  String    @default("") // 20GP / 40GP / 40HQ / LCL / Express
+  containerNo    String    @default("")
+  originPort     String    @default("Shenzhen, China")
+  destPort       String    @default("")
+  status         String    @default("booked") // booked / picked_up / customs_cleared / in_transit / arrived / delivered
+  etd            DateTime?
+  eta            DateTime?
+  deliveredAt    DateTime?
+  totalCartons   Int       @default(0)
+  totalWeightKg  Float     @default(0)
+  totalCbm       Float     @default(0)
+  freightCost    Float     @default(0)
+  currency       String    @default("USD")
+  eventsJson     String    @default("[]") @db.LongText
+  notes          String?   @db.Text
+  createdById    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status])
+  @@index([trackingNo])
+  @@index([orderId])
+}

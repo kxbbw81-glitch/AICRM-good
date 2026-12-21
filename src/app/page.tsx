@@ -66,6 +66,8 @@ import { QuickQuoteView } from '@/components/crm/views/quick-quote-view'
 import { MailCollabView } from '@/components/crm/views/mail-collab-view'
 import { WhatsAppEmbedView } from '@/components/crm/views/whatsapp-embed-view'
 import { SupplierImportView } from '@/components/crm/views/supplier-import-view'
+import { TradeDocumentsView } from '@/components/crm/views/trade-documents-view'
+import { LogisticsView } from '@/components/crm/views/logistics-view'
 import { NavigationPlaceholderView } from '@/components/crm/views/navigation-placeholder-view'
 import { getNavigationModule, getNavigationSubItem } from '@/lib/navigation'
 
@@ -326,6 +328,8 @@ function ModuleView() {
       case 'mail_collab': return <MailCollabView />
       case 'whatsapp': return <WhatsAppEmbedView />
       case 'suppliers': return <SupplierImportView />
+      case 'trade_documents': return <TradeDocumentsView />
+      case 'logistics': return <LogisticsView />
       default: return <WorkbenchView />
     }
   }

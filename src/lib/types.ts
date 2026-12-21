@@ -50,6 +50,8 @@ export type ModuleKey =
   | 'mail_collab'
   | 'whatsapp'
   | 'suppliers'
+  | 'trade_documents'
+  | 'logistics'
 
 export interface NavItem {
   key: ModuleKey
