@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { Plus, Search, Download, LayoutGrid, List } from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Plus, Search, Download, LayoutGrid, List, UserPlus, Undo2 } from 'lucide-react'
 import { format } from 'date-fns'
 import { zhCN } from 'date-fns/locale'
 import { toast } from 'sonner'
@@ -22,17 +22,36 @@ import {
 import { CustomerKanbanView } from './customer-kanban-view'
 
 export function CustomerListView() {
+  const queryClient = useQueryClient()
   const { searchQuery, filters, setFilters, openCustomerForm, selectCustomer } = useCRMStore()
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list')
+  const [bucket, setBucket] = useState<'all' | 'unclosed' | 'closed' | 'pool'>('all')
+
+  const handlePoolAction = async (e: React.MouseEvent, customerId: string, action: 'claim' | 'release') => {
+    e.stopPropagation()
+    const res = await fetch('/api/customers/pool', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ customerId, action }),
+    })
+    const json = await res.json()
+    if (json.success) {
+      toast.success(action === 'claim' ? '已认领到我的名下' : '已退回客户公池')
+      queryClient.invalidateQueries({ queryKey: ['customers'] })
+    } else {
+      toast.error(json.error || '操作失败')
+    }
+  }
 
   const { data, isLoading } = useQuery({
-    queryKey: ['customers', searchQuery, filters],
+    queryKey: ['customers', searchQuery, filters, bucket],
     queryFn: () => {
       const params = new URLSearchParams()
       if (searchQuery) params.set('search', searchQuery)
       if (filters.customerLevel) params.set('level', filters.customerLevel)
       if (filters.customerStatus) params.set('status', filters.customerStatus)
       if (filters.customerCountry) params.set('country', filters.customerCountry)
+      params.set('bucket', bucket)
       params.set('page', '1')
       params.set('pageSize', '50')
       return fetch(`/api/customers?${params}`).then((r) => r.json())
@@ -98,16 +117,56 @@ export function CustomerListView() {
     },
     {
       key: '_count',
-      header: '询盘数',
+      header: '询盘 / 订单',
       render: (item: Record<string, unknown>) => {
         const count = item._count as Record<string, number> | undefined
-        return <span className="text-sm font-medium crm-number">{count?.inquiries || 0}</span>
+        return (
+          <span className="text-sm font-medium crm-number">
+            {count?.inquiries || 0} / {count?.orders || 0}
+          </span>
+        )
+      },
+    },
+    {
+      key: 'poolAction',
+      header: '公池操作',
+      render: (item: Record<string, unknown>) => {
+        const inPool = Boolean(item.isInPool)
+        return inPool ? (
+          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={(e) => handlePoolAction(e, String(item.id), 'claim')}>
+            <UserPlus className="h-3.5 w-3.5 mr-1" /> 认领
+          </Button>
+        ) : (
+          <Button size="sm" variant="ghost" className="h-7 text-xs text-muted-foreground" onClick={(e) => handlePoolAction(e, String(item.id), 'release')}>
+            <Undo2 className="h-3.5 w-3.5 mr-1" /> 退公池
+          </Button>
+        )
       },
     },
   ]
 
   return (
     <div className="space-y-4">
+      {/* GoodJob 风格 4-Tab 客户分层：未成交 / 已成交 / 客户公池 / 全部 */}
+      <div className="flex flex-wrap items-center gap-2 border-b pb-2">
+        {[
+          { key: 'all', label: '全部客户' },
+          { key: 'unclosed', label: '未成交客户' },
+          { key: 'closed', label: '已成交客户' },
+          { key: 'pool', label: '客户公池' },
+        ].map((tab) => (
+          <Button
+            key={tab.key}
+            size="sm"
+            variant={bucket === tab.key ? 'default' : 'ghost'}
+            className="h-8 text-xs"
+            onClick={() => setBucket(tab.key as 'all' | 'unclosed' | 'closed' | 'pool')}
+          >
+            {tab.label}
+          </Button>
+        ))}
+      </div>
+
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />

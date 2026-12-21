@@ -184,6 +184,8 @@ model Customer {
   aiScore       Float     @default(0)
   aiProfile     String?   @db.LongText // JSON
   ownerId       String?
+  isInPool      Boolean   @default(false)
+  poolEnteredAt DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   lastContactAt DateTime?
@@ -852,4 +854,118 @@ model Shipment {
   @@index([status])
   @@index([trackingNo])
   @@index([orderId])
+}
+
+// ============ 同行管理（竞品 / 调货同行库） ============
+model Peer {
+  id           String   @id @default(cuid())
+  tenantId     Int      @default(1)
+  code         String   @unique
+  company      String
+  country      String   @default("China")
+  category     String   @default("")
+  relationType String   @default("competitor") // competitor / partner / trader
+  contact      String   @default("")
+  phone        String   @default("")
+  email        String   @default("")
+  wechat       String   @default("")
+  website      String   @default("")
+  priceRange   String   @default("")
+  strengths    String   @default("") @db.Text
+  remark       String   @default("") @db.Text
+  ownerId      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([relationType])
+  @@index([company])
+}
+
+// ============ Batch B：AI 找客户 / 官网探测线索 ============
+model ProspectLead {
+  id                  String   @id @default(cuid())
+  tenantId            Int      @default(1)
+  company             String
+  website             String   @default("")
+  domain              String   @default("")
+  country             String   @default("")
+  industry            String   @default("3D Printing")
+  emailsJson          String   @default("[]") @db.Text
+  phonesJson          String   @default("[]") @db.Text
+  socialsJson         String   @default("[]") @db.Text
+  source              String   @default("website_probe") // website_probe / manual / directory
+  status              String   @default("new") // new / probed / converted / ignored
+  aiSummary           String?  @db.Text
+  convertedCustomerId String?
+  ownerId             String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([status])
+  @@index([domain])
+}
+
+// ============ Batch B：多轮开发信序列 ============
+model OutreachSequence {
+  id          String              @id @default(cuid())
+  tenantId    Int                 @default(1)
+  name        String
+  mailbox     String              @default("")
+  status      String              @default("active") // active / paused / archived
+  stepsJson   String              @default("[]") @db.LongText // [{ stepNo, delayDays, subject, body }]
+  sentCount   Int                 @default(0)
+  replyCount  Int                 @default(0)
+  ownerId     String?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  recipients  OutreachRecipient[]
+}
+
+model OutreachRecipient {
+  id           String           @id @default(cuid())
+  sequenceId   String
+  email        String
+  name         String           @default("")
+  company      String           @default("")
+  currentStep  Int              @default(0)
+  status       String           @default("pending") // pending / sending / sent / replied / bounced / unsubscribed
+  lastSentAt   DateTime?
+  nextSendAt   DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  sequence     OutreachSequence @relation(fields: [sequenceId], references: [id], onDelete: Cascade)
+
+  @@index([sequenceId, status])
+  @@index([email])
+}
+
+// ============ Batch C：产品资料打包分享链接 ============
+model ShareBundle {
+  id          String    @id @default(cuid())
+  tenantId    Int       @default(1)
+  token       String    @unique
+  title       String
+  description String    @default("") @db.Text
+  skusJson    String    @default("[]") @db.Text // string[] of SKUs
+  notes       String    @default("") @db.Text
+  viewCount   Int       @default(0)
+  expiresAt   DateTime?
+  isActive    Boolean   @default(true)
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// ============ Batch C：AI 自动回复规则 ============
+model AutoReplyRule {
+  id            String   @id @default(cuid())
+  tenantId      Int      @default(1)
+  name          String
+  channel       String   @default("email") // email / whatsapp / website
+  keywords      String   @default("") @db.Text // 逗号分隔关键词
+  replyTemplate String   @db.LongText
+  enabled       Boolean  @default(true)
+  hitCount      Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }

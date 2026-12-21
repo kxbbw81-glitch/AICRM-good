@@ -14,10 +14,18 @@ export async function GET(request: NextRequest) {
     const level = searchParams.get('level') || ''
     const status = searchParams.get('status') || ''
     const country = searchParams.get('country') || ''
+    const bucket = searchParams.get('bucket') || 'all' // all / unclosed / closed / pool
     const page = parseInt(searchParams.get('page') || '1')
     const pageSize = parseInt(searchParams.get('pageSize') || '20')
 
-    const where: Record<string, unknown> = { ...scope }
+    // 客户公池对所有已登录用户可见，方便业务员认领
+    const where: Record<string, unknown> = bucket === 'pool' ? { isInPool: true } : { ...scope, isInPool: false }
+    if (bucket === 'all') delete where.isInPool
+    if (bucket === 'closed') {
+      where.orders = { some: { status: { not: 'cancelled' } } }
+    } else if (bucket === 'unclosed') {
+      where.orders = { none: { status: { not: 'cancelled' } } }
+    }
     if (search) {
       where.OR = [
         { companyName: { contains: search } },

@@ -52,6 +52,14 @@ export type ModuleKey =
   | 'suppliers'
   | 'trade_documents'
   | 'logistics'
+  | 'peers'
+  | 'lead_finder'
+  | 'outreach'
+  | 'website_leads'
+  | 'customer_dedupe'
+  | 'world_clock'
+  | 'share_bundles'
+  | 'auto_reply'
 
 export interface NavItem {
   key: ModuleKey

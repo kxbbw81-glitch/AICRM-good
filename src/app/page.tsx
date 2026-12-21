@@ -68,6 +68,14 @@ import { WhatsAppEmbedView } from '@/components/crm/views/whatsapp-embed-view'
 import { SupplierImportView } from '@/components/crm/views/supplier-import-view'
 import { TradeDocumentsView } from '@/components/crm/views/trade-documents-view'
 import { LogisticsView } from '@/components/crm/views/logistics-view'
+import { PeerManagementView } from '@/components/crm/views/peer-management-view'
+import { LeadFinderView } from '@/components/crm/views/lead-finder-view'
+import { OutreachView } from '@/components/crm/views/outreach-view'
+import { WebsiteLeadsView } from '@/components/crm/views/website-leads-view'
+import { CustomerDedupeView } from '@/components/crm/views/customer-dedupe-view'
+import { WorldClockView } from '@/components/crm/views/world-clock-view'
+import { ShareBundlesView } from '@/components/crm/views/share-bundles-view'
+import { AutoReplyView } from '@/components/crm/views/auto-reply-view'
 import { NavigationPlaceholderView } from '@/components/crm/views/navigation-placeholder-view'
 import { getNavigationModule, getNavigationSubItem } from '@/lib/navigation'
 
@@ -330,6 +338,14 @@ function ModuleView() {
       case 'suppliers': return <SupplierImportView />
       case 'trade_documents': return <TradeDocumentsView />
       case 'logistics': return <LogisticsView />
+      case 'peers': return <PeerManagementView />
+      case 'lead_finder': return <LeadFinderView />
+      case 'outreach': return <OutreachView />
+      case 'website_leads': return <WebsiteLeadsView />
+      case 'customer_dedupe': return <CustomerDedupeView />
+      case 'world_clock': return <WorldClockView />
+      case 'share_bundles': return <ShareBundlesView />
+      case 'auto_reply': return <AutoReplyView />
       default: return <WorkbenchView />
     }
   }

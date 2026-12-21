@@ -61,17 +61,19 @@ export const NAVIGATION_MODULES: NavigationModule[] = [
     roles: ['sales', 'sales_manager', 'management', 'super_admin'],
     items: [
       { key: 'lead-pool', label: '线索池', description: '复用既有询盘与线索列表。', existingView: 'inquiries' },
+      { key: 'lead-finder', label: 'AI 找客户', description: '海外目标官网邮箱/社媒探测雷达，一键去重转入客户库。', existingView: 'lead_finder', ai: true },
+      { key: 'outreach-sequences', label: '多轮开发信', description: '3 轮外贸开发信模板序列，一键推送至 Hostinger 15 邮箱发信队列。', existingView: 'outreach', ai: true },
+      { key: 'website-inquiries', label: '网站询盘', description: '接收 nexfab3d.com 官网表单 HMAC Webhook，自动建客与入池。', existingView: 'website_leads', ai: true },
       { key: 'social-operations', label: '社媒运营', description: '复用既有社媒运营页面。', existingView: 'social_media', ai: true },
-      { key: 'website-inquiries', label: '网站询盘', description: '网站询盘独立页面待接入。', ai: true },
-      { key: 'channel-analysis', label: '渠道分析', description: '渠道归因分析页面待接入。' },
     ],
   },
   {
     key: 'customer', label: '客户管理', icon: 'Users', phase: 'teal',
     roles: ['sales', 'sales_manager', 'management', 'super_admin'],
     items: [
-      { key: 'customer-records', label: '客户档案', description: '复用既有客户档案与联系人页面。', existingView: 'customers', ai: true },
+      { key: 'customer-records', label: '客户档案与公池', description: '未成交客户 / 已成交客户 / 客户公池（认领与退回）/ 全部客户。', existingView: 'customers', ai: true },
       { key: 'customer-profile', label: '客户画像', description: '客户全维度画像：商机阶段分布、订单回款、活动时间线、AI 评分。', existingView: 'customer_profile', ai: true },
+      { key: 'peer-management', label: '同行管理', description: '独立管理行业竞争对手、可调货工厂与外贸同行档案。', existingView: 'peers' },
     ],
   },
   {
@@ -89,8 +91,7 @@ export const NAVIGATION_MODULES: NavigationModule[] = [
     items: [
       { key: 'email-management', label: '邮件协同分析', description: 'Hostinger 15 邮箱同步 + Muse AI 多邮件客户分析 + 直连发信队列。', existingView: 'mail_collab', ai: true },
       { key: 'whatsapp', label: 'WhatsApp', description: '独立 WhatsApp 外贸沟通插件（Baileys/Meta + AI 实时翻译）。', existingView: 'whatsapp', ai: true },
-      { key: 'social-messages', label: '社媒私信', description: '社媒私信页面待接入。', ai: true },
-      { key: 'communication-timeline', label: '沟通时间线', description: '客户沟通时间线页面待接入。', ai: true },
+      { key: 'auto-reply', label: '自动回复与企微推送', description: 'AI 关键词自动回复草稿规则与企业微信群机器人高意向通知。', existingView: 'auto_reply', ai: true },
     ],
   },
   {
@@ -99,6 +100,7 @@ export const NAVIGATION_MODULES: NavigationModule[] = [
     items: [
       { key: 'product-pim', label: '产品库（PIM）', description: '复用既有产品资料库。', existingView: 'products', ai: true },
       { key: 'supplier-center', label: '供应商与批量导入', description: '公司共享供应商库、Excel/CSV 批量导入与邮件客户分级导入。', existingView: 'suppliers' },
+      { key: 'share-bundles', label: '资料打包分享', description: '勾选多款 3D 耗材生成免登录公开产品与 TDS 链接并统计浏览次数。', existingView: 'share_bundles' },
       { key: 'rag-qa', label: 'RAG 知识库问答', description: '自然语言问产品问题，答案只引用已审核、未过期文档并标注来源，资料不足明确拒答。', existingView: 'rag_qa', ai: true },
     ],
   },
@@ -142,9 +144,9 @@ export const NAVIGATION_MODULES: NavigationModule[] = [
     roles: ['sales', 'sales_manager', 'finance', 'management', 'super_admin'],
     items: [
       { key: 'business-card-ocr', label: '名片 OCR 识别', description: '上传名片 → OCR 识别字段 → 重复检查 → 人工确认后同步到线索池。', existingView: 'business_card_ocr', ai: true },
-      { key: 'website-registration', label: '官网链接登记', description: '官网链接登记工具页面待接入。' },
+      { key: 'customer-deduplication', label: '客户查重合并', description: '自动扫描相似公司名与相同官网域名，一键无损合并客户档案。', existingView: 'customer_dedupe' },
+      { key: 'world-clock', label: '全球世界时钟', description: '欧美澳亚主要 3D 打印外贸市场实时当地时间与黄金外联时段提示。', existingView: 'world_clock' },
       { key: 'exchange-converter', label: '汇率换算', description: '常用外贸币种实时汇率换算（USD/CNY/EUR/GBP/JPY/HKD）。', existingView: 'exchange_converter' },
-      { key: 'customer-deduplication', label: '客户去重', description: '客户去重工具页面待接入。' },
       { key: 'followup-copy', label: '跟进话术生成', description: '按场景（首封/催复/唤醒/节日）AI 生成多语言跟进话术。', existingView: 'followup_copy', ai: true },
       { key: 'hs-lookup', label: 'HS 编码速查', description: '外贸常用 HS 编码分类速查与退税率参考。', existingView: 'hs_lookup' },
     ],
